@@ -1,0 +1,693 @@
+{
+  "info": {
+    "name": "Manager Carrée API",
+    "description": "Collection complète pour tester l'API Manager Carrée",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "email",
+      "value": "jean.dupont@example.com"
+    },
+    {
+      "key": "password",
+      "value": "password123"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Step 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"first_name\": \"Jean\",\n    \"last_name\": \"Dupont\",\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\",\n    \"password_confirmation\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register/step1",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register", "step1"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has user ID\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.user).to.have.property('id');",
+                  "    pm.environment.set('user_id', jsonData.user.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register Step 2 - Verify Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{email}}\",\n    \"code\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register/step2/verify-email",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register", "step2", "verify-email"]
+            }
+          }
+        },
+        {
+          "name": "Register Step 2 - Resend Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{email}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register/step2/resend-code",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register", "step2", "resend-code"]
+            }
+          }
+        },
+        {
+          "name": "Register Step 3 - Complete Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": {{user_id}},\n    \"birth_date\": \"1990-05-15\",\n    \"phone\": \"+33612345678\",\n    \"location\": \"Paris, France\",\n    \"bio\": \"Développeur full-stack passionné avec 5 ans d'expérience\",\n    \"linkedin_url\": \"https://linkedin.com/in/jeandupont\",\n    \"portfolio_url\": \"https://jeandupont.dev\",\n    \"current_position\": \"Senior Developer\",\n    \"current_company\": \"Tech Corp\",\n    \"years_experience\": 5,\n    \"skills\": [\"PHP\", \"Laravel\", \"JavaScript\", \"Vue.js\", \"MySQL\"],\n    \"languages\": [\"Français\", \"Anglais\"],\n    \"education\": [\n        {\n            \"degree\": \"Master Informatique\",\n            \"institution\": \"Université Paris\",\n            \"year\": 2015\n        }\n    ],\n    \"certifications\": [\n        {\n            \"name\": \"Laravel Certified Developer\",\n            \"issuer\": \"Laravel\",\n            \"year\": 2022\n        }\n    ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register/step3/complete-profile",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register", "step3", "complete-profile"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/user",
+              "host": ["{{base_url}}"],
+              "path": ["user"]
+            }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/profile",
+              "host": ["{{base_url}}"],
+              "path": ["profile"]
+            }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"phone\": \"+33698765432\",\n    \"location\": \"Lyon, France\",\n    \"bio\": \"Mise à jour de ma bio professionnelle\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/profile",
+              "host": ["{{base_url}}"],
+              "path": ["profile"]
+            }
+          }
+        },
+        {
+          "name": "Update Career Details",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"current_position\": \"Lead Developer\",\n    \"current_company\": \"New Tech Company\",\n    \"years_experience\": 6,\n    \"skills\": [\"PHP\", \"Laravel\", \"JavaScript\", \"Vue.js\", \"MySQL\", \"Docker\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/profile/career",
+              "host": ["{{base_url}}"],
+              "path": ["profile", "career"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Éducation",
+      "item": [
+        {
+          "name": "Lister toutes les formations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/education",
+              "host": ["{{base_url}}"],
+              "path": ["education"]
+            }
+          }
+        },
+        {
+          "name": "Ajouter une formation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"degree\": \"Master en Informatique\",\n    \"specialization\": \"Développement Web\",\n    \"institution\": \"Université Paris-Saclay\",\n    \"city\": \"Paris\",\n    \"country\": \"France\",\n    \"start_date\": \"2018-09-01\",\n    \"end_date\": \"2020-06-30\",\n    \"grade\": \"Bien\",\n    \"status\": \"termine\",\n    \"education_type\": \"universitaire\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/education",
+              "host": ["{{base_url}}"],
+              "path": ["education"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has education data\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('education');",
+                  "    pm.environment.set('education_id', jsonData.education.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Voir une formation spécifique",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/education/{{education_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["education", "{{education_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Modifier une formation",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"grade\": \"Très Bien\",\n    \"specialization\": \"Développement Full-Stack\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/education/{{education_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["education", "{{education_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Supprimer une formation",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/education/{{education_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["education", "{{education_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Expérience Professionnelle",
+      "item": [
+        {
+          "name": "Lister toutes les expériences",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/work-experience",
+              "host": ["{{base_url}}"],
+              "path": ["work-experience"]
+            }
+          }
+        },
+        {
+          "name": "Ajouter une expérience",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"job_title\": \"Développeur Full-Stack\",\n    \"company\": \"Tech Solutions SARL\",\n    \"industry\": \"Technologies de l'information\",\n    \"employment_type\": \"cdi\",\n    \"start_date\": \"2020-07-01\",\n    \"end_date\": \"2022-12-31\",\n    \"description\": \"Développement d'applications web avec Laravel et Vue.js\",\n    \"achievements\": [\n        \"Développement de 5 applications web\",\n        \"Amélioration des performances de 40%\",\n        \"Formation de 3 nouveaux développeurs\"\n    ],\n    \"technologies\": [\"PHP\", \"Laravel\", \"JavaScript\", \"Vue.js\", \"MySQL\", \"Git\"],\n    \"location\": \"Paris, France\",\n    \"is_current\": false,\n    \"contact_person\": \"Marie Dupont\",\n    \"contact_email\": \"marie.dupont@techsolutions.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/work-experience",
+              "host": ["{{base_url}}"],
+              "path": ["work-experience"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has work experience data\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('work_experience');",
+                  "    pm.environment.set('work_experience_id', jsonData.work_experience.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Voir une expérience spécifique",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/work-experience/{{work_experience_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["work-experience", "{{work_experience_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Modifier une expérience",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"description\": \"Développement d'applications web et mobiles avec Laravel, Vue.js et React Native\",\n    \"achievements\": [\n        \"Développement de 7 applications web\",\n        \"Création d'une app mobile avec React Native\",\n        \"Amélioration des performances de 40%\",\n        \"Formation de 5 nouveaux développeurs\"\n    ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/work-experience/{{work_experience_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["work-experience", "{{work_experience_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Supprimer une expérience",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/work-experience/{{work_experience_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["work-experience", "{{work_experience_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projets",
+      "item": [
+        {
+          "name": "Lister tous les projets",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects",
+              "host": ["{{base_url}}"],
+              "path": ["projects"]
+            }
+          }
+        },
+        {
+          "name": "Ajouter un projet",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"E-commerce Platform\",\n    \"description\": \"Plateforme e-commerce complète avec panier, paiement et gestion des commandes\",\n    \"technologies\": [\"Laravel\", \"Vue.js\", \"Stripe\", \"MySQL\", \"Redis\"],\n    \"role\": \"Développeur Full-Stack\",\n    \"start_date\": \"2022-03-01\",\n    \"end_date\": \"2022-08-31\",\n    \"project_type\": \"professionnel\",\n    \"demo_url\": \"https://demo.ecommerce-platform.com\",\n    \"code_url\": \"https://github.com/username/ecommerce-platform\",\n    \"images\": [\n        \"https://example.com/project1.jpg\",\n        \"https://example.com/project2.jpg\"\n    ],\n    \"client_company\": \"Retail Corp\",\n    \"challenges\": \"Gestion des paiements sécurisés et optimisation des performances\",\n    \"solutions\": \"Intégration Stripe et implémentation de cache Redis\",\n    \"is_featured\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/projects",
+              "host": ["{{base_url}}"],
+              "path": ["projects"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has project data\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('project');",
+                  "    pm.environment.set('project_id', jsonData.project.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Voir un projet spécifique",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["projects", "{{project_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Modifier un projet",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"description\": \"Plateforme e-commerce complète avec panier, paiement, gestion des commandes et système de notifications\",\n    \"challenges\": \"Gestion des paiements sécurisés, optimisation des performances et notifications temps réel\",\n    \"solutions\": \"Intégration Stripe, implémentation de cache Redis et WebSockets pour les notifications\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["projects", "{{project_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Supprimer un projet",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["projects", "{{project_id}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
